@@ -1,5 +1,6 @@
 ﻿@using Robust.Cdn.Controllers
 @using Robust.Cdn.Helpers
+@using System.Globalization
 @model Robust.Cdn.Controllers.ForkBuildPageController.Model
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
@@ -7,8 +8,8 @@
     Layout = null;
 
     var displayName = Model.Options.DisplayName ?? Model.Fork;
+    var ru = new CultureInfo("ru-RU");
 }
-
 
 @{
     static string ShowRid(string rid)
@@ -31,17 +32,24 @@
     {
         <div class="build">
             <dl class="build-info">
-                <dt>Version:</dt>
+                <dt>Версия:</dt>
                 <dd><span class="versionNumber">@version.Name</span></dd>
-                <dt>Date:</dt>
-                <dd><time datetime="@version.PublishedTime.ToString("O")">@version.PublishedTime.ToString("f") UTC</time></dd>
+
+                <dt>Дата:</dt>
+                <dd>
+                    <time datetime="@version.PublishedTime.ToString("O")">
+                        @version.PublishedTime.ToUniversalTime().ToString("f", ru) UTC
+                    </time>
+                </dd>
+
                 @if (version.EngineVersion is { } engineVersion)
                 {
-                    <dt>Engine Version:</dt>
+                    <dt>Версия движка:</dt>
                     <dd><span class="versionNumber">@engineVersion</span></dd>
                 }
             </dl>
-            <h3>Download</h3>
+
+            <h3>Скачать</h3>
             <ul class="build-download-list">
                 @foreach (var versionServer in version.Servers)
                 {
@@ -62,129 +70,400 @@
 }
 
 <!DOCTYPE html>
-
-<html lang="en">
+<html lang="ru">
 <head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>@(Model.Options.DisplayName ?? Model.Fork) builds - Robust.Cdn</title>
+    <title>Билды @(Model.Options.DisplayName ?? Model.Fork) - Robust.Cdn</title>
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
 
-            --build-border: grey;
-            --build-bg-one: #EEE;
-            --build-bg-two: #D0D0D0;
+        body.light {
+            background: #dce3e7;
+            color: #040c13;
+        }
+
+        body.dark {
+            background: #040c13;
+            color: #dce3e7;
+        }
+
+        .frame {
+            max-width: 880px;
+            width: 100%;
+        }
+
+        .theme-switch {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid currentColor;
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: inherit;
+            transition: opacity 0.2s;
+        }
+
+        .theme-toggle:hover {
+            opacity: 0.7;
+        }
+
+        h1 {
+            font-weight: 430;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+            border-left: 5px solid #8b2c2c;
+            padding-left: 1rem;
+        }
+
+        body.light h1 {
+            color: #2d2527;
+        }
+
+        body.dark h1 {
+            color: #dce3e7;
+        }
+
+        h2 {
+            font-weight: 380;
+            font-size: 1.6rem;
+            margin: 2rem 0 1rem 0;
+            border-bottom: 1px solid;
+            padding-bottom: 0.25rem;
+        }
+
+        body.light h2 {
+            color: #373c44;
+            border-bottom-color: #7c8484;
+        }
+
+        body.dark h2 {
+            color: #966e69;
+            border-bottom-color: #373c44;
+        }
+
+        h3 {
+            font-weight: 420;
+            font-size: 1.1rem;
+            margin: 0.75rem 0 0.5rem 0;
+        }
+
+        body.light h3 {
+            color: #2d2527;
+        }
+
+        body.dark h3 {
+            color: #dce3e7;
+        }
+
+        a {
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border 0.15s ease, color 0.15s;
+        }
+
+        body.light a {
+            color: #624748;
+        }
+
+        body.light a:hover {
+            color: #8b2c2c;
+            border-bottom: 1px solid #966e69;
+        }
+
+        body.dark a {
+            color: #966e69;
+        }
+
+        body.dark a:hover {
+            color: #8b2c2c;
+            border-bottom: 1px solid #8b2c2c;
         }
 
         p {
-            margin-top: 0;
+            margin-bottom: 1.2rem;
+            max-width: 70ch;
+        }
+
+        body.light p {
+            color: #3b4445;
+        }
+
+        body.dark p {
+            color: #7a7c84;
         }
 
         .build {
-            border: 1px solid var(--build-border);
-            padding: 4px;
-            margin-top: -1px;
-            background-color: var(--build-bg-one);
+            padding: 1.2rem 1.4rem;
+            border-left: 2px solid;
+            transition: background 0.15s, border-color 0.15s;
         }
 
-        .build:nth-child(even) {
-            background-color: var(--build-bg-two);
+        body.light .build {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left-color: #7a7c84;
         }
 
-        .build h3 {
-            margin: 0;
+        body.light .build:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+
+        body.dark .build {
+            background-color: rgba(45, 37, 39, 0.2);
+            border-left-color: #373c44;
+        }
+
+        body.dark .build:hover {
+            background-color: rgba(45, 37, 39, 0.5);
+            border-left-color: #624748;
+        }
+
+        .build-info {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.3rem 1rem;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        body.light .build-info {
+            color: #373c44;
+        }
+
+        body.dark .build-info {
+            color: #7a7c84;
+        }
+
+        .build-info dt {
+            font-weight: 380;
+            width: max-content;
+        }
+
+        body.light .build-info dt {
+            color: #624748;
+        }
+
+        body.dark .build-info dt {
+            color: #966e69;
+        }
+
+        .build-info dd {
+            font-weight: 350;
+        }
+
+        body.light .build-info dd {
+            color: #040c13;
+        }
+
+        body.dark .build-info dd {
+            color: #dce3e7;
         }
 
         .versionNumber {
-            font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 0.01em;
+            word-break: break-all;
+        }
+
+        body.light .versionNumber {
+            color: #2d2527;
+        }
+
+        body.dark .versionNumber {
+            color: #dce3e7;
+        }
+
+        .build-download-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem 2rem;
+            margin: 0.5rem 0 0 0;
+            padding: 0;
+        }
+
+        .build-download-list li {
+            margin: 0;
+            padding: 0;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.3rem;
+        }
+
+        .build-download-list li::before {
+            content: "⏺";
+            font-size: 0.55rem;
+            margin-right: 0.1rem;
+            opacity: 0.8;
+        }
+
+        body.light .build-download-list li::before {
+            color: #966e69;
+        }
+
+        body.dark .build-download-list li::before {
+            color: #8b2c2c;
+        }
+
+        .build-download-list li a {
+            padding: 0.15rem 0;
+            font-weight: 400;
+        }
+
+        .build-download-list li span, .build-download-list li text {
+            font-size: 0.8rem;
+        }
+
+        body.light .build-download-list li span, body.light .build-download-list li text {
+            color: #7a7c84;
+        }
+
+        body.dark .build-download-list li span, body.dark .build-download-list li text {
+            color: #624748;
         }
 
         footer {
-            margin-top: 50px;
-            font-size: 0.75rem;
+            margin-top: 3.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 2rem;
         }
 
-        dl.build-info {
-            margin: 0;
-            display: grid;
-            grid-template-columns: max-content auto;
+        body.light footer {
+            border-top-color: #7c8484;
         }
 
-        dl.build-info > dt {
-            grid-column-start: 1;
+        body.dark footer {
+            border-top-color: #2d2527;
         }
 
-        dl.build-info > dd {
-            grid-column-start: 2;
+        footer a {
+            border: none;
         }
 
-        ul.build-download-list {
-            margin: 0 0 0.5rem;
+        footer a:hover {
+            border-bottom: none;
         }
 
-        @@media (prefers-color-scheme: dark) {
-            body {
-                background-color: #25252A;
-                color: white;
+        time {
+            color: inherit;
+        }
 
-                --build-border: #3F3F3F;
-                --build-bg-one: #212125;
-                --build-bg-two: #1A1A1D;
-            }
+        body.light .build-info dd .versionNumber {
+            background: #dce3e7;
+            padding: 0.05rem 0.2rem;
+        }
 
-            a {
-                color: rgb(88, 166, 255);
-            }
+        body.dark .build-info dd .versionNumber {
+            background: #0f1a24;
+            padding: 0.05rem 0.2rem;
+        }
+
+        @@media (max-width: 500px) {
+            body { padding: 1rem; }
+            h1 { font-size: 1.8rem; }
+            .build-info { grid-template-columns: 1fr; gap: 0.2rem; }
+            .build-download-list { flex-direction: column; gap: 0.5rem; }
         }
     </style>
 </head>
-<body>
-<div>
+<body class="light">
+<div class="frame">
+    <div class="theme-switch">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">Сменить на темную</button>
+    </div>
     <main>
         <h1>@displayName builds</h1>
+
         @if (Model.Options.BuildsPageLink is { } link)
         {
-        <p>Here you can find the latest server builds available for <a href="@Model.Options.BuildsPageLink">@Model.Options.BuildsPageLinkText</a>.</p>
+            <p>Здесь находятся последние серверные билды <a href="@Model.Options.BuildsPageLink">@Model.Options.BuildsPageLinkText</a>.</p>
         }
         else
         {
-        <p>Here you can find the latest server builds available for @displayName.</p>
+            <p>Здесь можно найти последние серверные билды @displayName.</p>
         }
-
-        <p>
-            If you somehow ended up here without reading the <a href="https://docs.spacestation14.com/en/general-development/setup/server-hosting-tutorial.html">Server Hosting Tutorial</a>, go read that first. It tells you how to actually host a server.
-        </p>
 
         @if (Model.Versions.Count == 0)
         {
-            <p>Congratulations. There are no server builds yet.<br/>Seriously, none at all. Go push some commits.</p>
+            <p>Здесь ничего нет. Пока что.</p>
         }
         else
         {
             <text>
-            <h2>Latest build</h2>
+                <h2>Последний билд</h2>
 
-            @{ await ShowBuild(Model.Versions[0]); }
+                @{ await ShowBuild(Model.Versions[0]); }
 
-            <h2>Old builds</h2>
+                <h2>Прошлые версии</h2>
 
-            @foreach (var version in Model.Versions[1..])
-            {
-                await ShowBuild(version);
-            }
+                @foreach (var version in Model.Versions[1..])
+                {
+                    await ShowBuild(version);
+                }
             </text>
         }
-
     </main>
 
     <footer>
         <nav><a asp-controller="ForkManifest" asp-action="GetManifest" asp-route-fork="@Model.Fork">JSON</a></nav>
     </footer>
 </div>
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const button = document.getElementById('themeToggle');
+        if (body.classList.contains('light')) {
+            body.classList.remove('light');
+            body.classList.add('dark');
+            button.textContent = 'Сменить на светлую';
+            localStorage.setItem('theme', 'dark');
+        } else {
+            body.classList.remove('dark');
+            body.classList.add('light');
+            button.textContent = 'Сменить на темную';
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    (function() {
+        const savedTheme = localStorage.getItem('theme');
+        const body = document.body;
+        const button = document.getElementById('themeToggle');
+        if (savedTheme === 'dark') {
+            body.classList.remove('light');
+            body.classList.add('dark');
+            button.textContent = 'Сменить на светлую';
+        } else {
+            body.classList.remove('dark');
+            body.classList.add('light');
+            button.textContent = 'Сменить на темную';
+        }
+    })();
+</script>
 </body>
 </html>
-
